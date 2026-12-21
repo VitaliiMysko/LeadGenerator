@@ -3,6 +3,10 @@ if (!window.leadGenerator.experienceDataInit) {
     window.leadGenerator.experienceData || {};
 
   (async () => {
+    // Collects every *current* position from the expanded Experience list.
+    // Entries are not strictly newest-first (an ended position can sit
+    // between current ones), so ended positions are skipped, not treated
+    // as the end of the current ones.
     const getActualExperienceData = async () => {
       let actualExperienceData = [];
       const experienceComponents = getExperienceComponents();
@@ -39,8 +43,6 @@ if (!window.leadGenerator.experienceDataInit) {
                 extraData: await getTooltipCompanyData(experienceComponent),
               });
             }
-          } else {
-            break;
           }
         } else {
           const positionsList =
@@ -50,26 +52,24 @@ if (!window.leadGenerator.experienceDataInit) {
             const positionComponents =
               positionsList.querySelectorAll(":scope > li");
 
-            let hasActualJobPosition = false;
             let extraData = "";
 
             for (const positionComponent of positionComponents) {
               const jobPositionElement =
                 getJobPositionElement(positionComponent);
 
-              if (jobPositionElement) {
-                jobPosition = jobPositionElement.textContent
-                  .replace(/\s+/g, " ")
-                  .replace(/\p{Extended_Pictographic}/gu, "")
-                  .trim();
-              }
+              jobPosition = jobPositionElement
+                ? jobPositionElement.textContent
+                    .replace(/\s+/g, " ")
+                    .replace(/\p{Extended_Pictographic}/gu, "")
+                    .trim()
+                : "";
 
               const actualPositionElement =
-                positionComponent.children[1].children[1];
+                positionComponent.children[1]?.children[1];
 
               if (isActualJobPosition(actualPositionElement)) {
                 if (companyName !== "" && jobPosition !== "") {
-                  hasActualJobPosition = true;
                   if (!extraData) {
                     extraData =
                       await getTooltipCompanyData(experienceComponent);
@@ -83,12 +83,7 @@ if (!window.leadGenerator.experienceDataInit) {
                     extraData: extraData,
                   });
                 }
-              } else {
-                break;
               }
-            }
-            if (!hasActualJobPosition) {
-              break;
             }
           }
         }
