@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Missing current positions**: **Actual Experience** now lists every current position, including ones LinkedIn shows below an ended position. Previously the list stopped at the first ended position, so some current companies were missing
+
 ## [3.8.2] - 2026-11-27
 
 ### Fixed

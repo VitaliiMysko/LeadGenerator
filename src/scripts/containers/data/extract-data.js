@@ -100,9 +100,9 @@ export async function extractLead() {
     if (needsFullExperience.needed) {
       const fullExperienceData = await fetchFullProfileExperience(needsFullExperience.url);
       if (generation !== getLeadGeneration()) return { ok: false, reason: "superseded" };
-      // The full list is only requested when the short one found current
-      // positions, so an empty result means the fetch failed - keep the
-      // short list rather than wiping it.
+      // The full list contains every entry of the short one, so an empty
+      // result means either no current positions at all (the short list is
+      // empty too) or a failed fetch - either way, keep the short list.
       if (fullExperienceData?.length) actualExperienceData = fullExperienceData;
     }
 
