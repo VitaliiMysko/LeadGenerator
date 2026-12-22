@@ -1,4 +1,7 @@
-import { emailTemplates } from "../constants/email-templates.js";
+import {
+  emailTemplates,
+  longNameEmailTemplates,
+} from "../constants/email-templates.js";
 import { trimAsciiWhitespace } from "./text-utils.js";
 
 // Generated emails depend on the person's name as well as the domain, so a
@@ -20,6 +23,35 @@ export function prepareEmailName(fullName) {
     .replace(/^-+|-+$/g, "")
     .replace(/\s(?=[a-zA-Z]+$)/, ".")
     .replace(/\.$/, "");
+}
+
+// Joining words left out of email addresses ("de" in "Pereira De Souza").
+const nameParticles = [
+  "de", "da", "do", "dos", "das", "del", "della", "di", "du",
+  "la", "las", "los", "le", "van", "von", "der", "den",
+];
+
+// The last two surname words of a name with four or more words, skipping
+// particles and initials. Empty for shorter names.
+export function getLongNameSurnames(parts) {
+  if (parts.length < 4) return { surname: "", otherSurname: "" };
+
+  const words = parts
+    .slice(1)
+    .filter((part) => part.length > 1 && !nameParticles.includes(part));
+  return {
+    surname: words.at(-1) ?? "",
+    otherSurname: words.length >= 2 ? words.at(-2) : "",
+  };
+}
+
+function applyTemplates(emails, templates, data) {
+  templates.forEach(({ template, condition }) => {
+    if (condition(data)) {
+      const email = template.replace(/{(\w+)}/g, (_, key) => data[key] || "");
+      if (!emails.includes(email)) emails.push(email);
+    }
+  });
 }
 
 export function collectEmails(emails, hostName, fullName) {
@@ -58,13 +90,10 @@ export function collectEmails(emails, hostName, fullName) {
     firstNoHyphen,
     lastPart1,
     lastPart2,
+    ...getLongNameSurnames(parts),
     host: hostName,
   };
 
-  emailTemplates.forEach(({ template, condition }) => {
-    if (condition(data)) {
-      const email = template.replace(/{(\w+)}/g, (_, key) => data[key] || "");
-      if (!emails.includes(email)) emails.push(email);
-    }
-  });
+  applyTemplates(emails, longNameEmailTemplates, data);
+  applyTemplates(emails, emailTemplates, data);
 }

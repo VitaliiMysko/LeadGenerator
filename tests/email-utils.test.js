@@ -2,6 +2,7 @@ import {
   prepareEmailName,
   collectEmails,
   buildEmailCacheKey,
+  getLongNameSurnames,
 } from "../src/utils/email-utils.js";
 
 describe("prepareEmailName", () => {
@@ -103,6 +104,76 @@ describe("collectEmails", () => {
     const emails = [];
     collectEmails(emails, "example.com", "Anna-Marie Weber");
     expect(emails).toContain("anna-marie.weber@example.com");
+  });
+
+  test("four-word name starts with first name and each surname", () => {
+    const emails = [];
+    collectEmails(emails, "example.com", "Juan Sebastian Arbelaez Gomez");
+    expect(emails).toEqual([
+      "juan.gomez@example.com",
+      "juan.arbelaez@example.com",
+      "jgomez@example.com",
+      "jarbelaez@example.com",
+      "juan.sebastian.arbelaez.gomez@example.com",
+      "juan@example.com",
+    ]);
+  });
+
+  test("four-word name skips the 'de' particle", () => {
+    const emails = [];
+    collectEmails(emails, "example.com", "Reginaldo Pereira De Souza");
+    expect(emails.slice(0, 4)).toEqual([
+      "reginaldo.souza@example.com",
+      "reginaldo.pereira@example.com",
+      "rsouza@example.com",
+      "rpereira@example.com",
+    ]);
+  });
+
+  test("five-word name uses its last two surnames", () => {
+    const emails = [];
+    collectEmails(emails, "example.com", "Igor Borges De Oliveira Chagas");
+    expect(emails.slice(0, 4)).toEqual([
+      "igor.chagas@example.com",
+      "igor.oliveira@example.com",
+      "ichagas@example.com",
+      "ioliveira@example.com",
+    ]);
+  });
+
+  test("three-word name keeps its existing variants", () => {
+    const emails = [];
+    collectEmails(emails, "example.com", "Juan Perez Gomez");
+    expect(emails[0]).toBe("juan.perez.gomez@example.com");
+    expect(emails).not.toContain("juan.perez@example.com");
+  });
+});
+
+describe("getLongNameSurnames", () => {
+  test("is empty for names shorter than four words", () => {
+    expect(getLongNameSurnames(["juan", "perez", "gomez"])).toEqual({
+      surname: "",
+      otherSurname: "",
+    });
+  });
+
+  test("returns the last two surname words", () => {
+    expect(
+      getLongNameSurnames(["renato", "haddad", "simoes", "machado"]),
+    ).toEqual({ surname: "machado", otherSurname: "simoes" });
+  });
+
+  test("skips particles and initials", () => {
+    expect(
+      getLongNameSurnames(["maria", "a", "da", "silva", "dos", "santos"]),
+    ).toEqual({ surname: "santos", otherSurname: "silva" });
+  });
+
+  test("leaves the other surname empty when only one is left", () => {
+    expect(getLongNameSurnames(["jan", "van", "der", "berg"])).toEqual({
+      surname: "berg",
+      otherSurname: "",
+    });
   });
 });
 
