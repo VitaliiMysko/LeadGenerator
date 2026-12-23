@@ -8,6 +8,7 @@ import {
   getCachedCompany,
   setCachedCompany,
   removeCachedCompany,
+  touchCachedCompany,
   updateCachedCompanyWebsite,
   updateCachedCompanyOpenJobs,
 } from "../store/company-cache-store.js";
@@ -113,11 +114,17 @@ function toPublicCompanyUrl(companyLink) {
 async function getCompanyDetails(companyLink, location, industry, size, companyName) {
   const cacheKey = companyLink || companyName;
 
+  const companyId = extractCompanyId(companyLink);
+
   if (cacheKey && companyDetailsCache.has(cacheKey)) {
+    try {
+      await touchCachedCompany(companyId, companyName);
+    } catch (error) {
+      console.error("Error updating cached company order:", error);
+    }
     return companyDetailsCache.get(cacheKey);
   }
 
-  const companyId = extractCompanyId(companyLink);
   const cachedDetails = await getCachedCompany(companyId, companyName);
   if (cachedDetails) {
     if (cacheKey) companyDetailsCache.set(cacheKey, cachedDetails);

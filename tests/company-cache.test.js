@@ -1,6 +1,7 @@
 import {
   upsertCompanyCacheEntry,
   findCompanyCacheEntry,
+  moveCompanyCacheEntryToFront,
   removeCompanyCacheEntry,
   updateCompanyCacheEntryWebsite,
   updateCompanyCacheEntryOpenJobs,
@@ -83,6 +84,39 @@ describe("findCompanyCacheEntry", () => {
 
   test("returns undefined when the company name is not cached", () => {
     expect(findCompanyCacheEntry(entries, "", "Unknown Inc")).toBeUndefined();
+  });
+});
+
+describe("moveCompanyCacheEntryToFront", () => {
+  const entries = [
+    { companyId: "111", companyName: "Acme", data: { website: "a.com" } },
+    { companyId: "222", companyName: "Globex", data: { website: "b.com" } },
+    { companyId: "333", companyName: "Initech", data: { website: "c.com" } },
+  ];
+
+  test("moves a matching entry to the front, keeping the others in order", () => {
+    expect(moveCompanyCacheEntryToFront(entries, "333", "").map((e) => e.companyId))
+      .toEqual(["333", "111", "222"]);
+  });
+
+  test("matches by company name when companyId is empty", () => {
+    expect(moveCompanyCacheEntryToFront(entries, "", "globex").map((e) => e.companyId))
+      .toEqual(["222", "111", "333"]);
+  });
+
+  test("returns the same array when the entry is already first", () => {
+    expect(moveCompanyCacheEntryToFront(entries, "111", "")).toBe(entries);
+  });
+
+  test("returns the same array when there is no match", () => {
+    expect(moveCompanyCacheEntryToFront(entries, "999", "")).toBe(entries);
+    expect(moveCompanyCacheEntryToFront(entries, "", "")).toBe(entries);
+  });
+
+  test("does not mutate the input", () => {
+    const copy = structuredClone(entries);
+    moveCompanyCacheEntryToFront(entries, "222", "");
+    expect(entries).toEqual(copy);
   });
 });
 

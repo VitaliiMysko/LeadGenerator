@@ -12,6 +12,7 @@ const {
   getCachedCompany,
   setCachedCompany,
   removeCachedCompany,
+  touchCachedCompany,
   updateCachedCompanyWebsite,
   updateCachedCompanyOpenJobs,
 } = await import("../src/scripts/store/company-cache-store.js");
@@ -53,6 +54,47 @@ describe("getCachedCompany", () => {
     ]);
     const result = await getCachedCompany("", "Acme");
     expect(result).toEqual({ website: "a.com" });
+  });
+
+  test("moves a found company to the front of the persisted list", async () => {
+    mockLocalGet.mockResolvedValue([
+      { companyId: "111", companyName: "Acme", data: { website: "a.com" } },
+      { companyId: "222", companyName: "Globex", data: { website: "b.com" } },
+    ]);
+    const result = await getCachedCompany("222", "Globex");
+    expect(result).toEqual({ website: "b.com" });
+    expect(mockLocalSet).toHaveBeenCalledWith("cachedCompanies", [
+      { companyId: "222", companyName: "Globex", data: { website: "b.com" } },
+      { companyId: "111", companyName: "Acme", data: { website: "a.com" } },
+    ]);
+  });
+
+  test("does not write when the found company is already first or not cached", async () => {
+    mockLocalGet.mockResolvedValue([
+      { companyId: "111", companyName: "Acme", data: { website: "a.com" } },
+      { companyId: "222", companyName: "Globex", data: { website: "b.com" } },
+    ]);
+    await getCachedCompany("111", "Acme");
+    await getCachedCompany("999", "");
+    expect(mockLocalSet).not.toHaveBeenCalled();
+  });
+});
+
+describe("touchCachedCompany", () => {
+  test("does nothing when both companyId and companyName are empty", async () => {
+    await touchCachedCompany("", "");
+    expect(mockLocalGet).not.toHaveBeenCalled();
+    expect(mockLocalSet).not.toHaveBeenCalled();
+  });
+
+  test("moves the company to the front of the persisted list", async () => {
+    mockLocalGet.mockResolvedValue([
+      { companyId: "111", companyName: "Acme", data: {} },
+      { companyId: "222", companyName: "Globex", data: {} },
+      { companyId: "333", companyName: "Initech", data: {} },
+    ]);
+    await touchCachedCompany("333", "Initech");
+    expect(mockLocalSet.mock.calls[0][1].map((e) => e.companyId)).toEqual(["333", "111", "222"]);
   });
 });
 

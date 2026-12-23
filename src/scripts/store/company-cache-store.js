@@ -3,6 +3,7 @@ import { MAX_CACHED_COMPANIES } from "../../constants/config.js";
 import {
   upsertCompanyCacheEntry,
   findCompanyCacheEntry,
+  moveCompanyCacheEntryToFront,
   removeCompanyCacheEntry,
   updateCompanyCacheEntryWebsite,
   updateCompanyCacheEntryOpenJobs,
@@ -13,7 +14,21 @@ const STORAGE_KEY = "cachedCompanies";
 export async function getCachedCompany(companyId, companyName) {
   if (!companyId && !companyName) return undefined;
   const entries = await localGet(STORAGE_KEY, []);
-  return findCompanyCacheEntry(entries, companyId, companyName);
+  const data = findCompanyCacheEntry(entries, companyId, companyName);
+  if (data) await moveToFront(entries, companyId, companyName);
+  return data;
+}
+
+// Marks a company as just used, so it's the last to be evicted.
+export async function touchCachedCompany(companyId, companyName) {
+  if (!companyId && !companyName) return;
+  const entries = await localGet(STORAGE_KEY, []);
+  await moveToFront(entries, companyId, companyName);
+}
+
+async function moveToFront(entries, companyId, companyName) {
+  const updated = moveCompanyCacheEntryToFront(entries, companyId, companyName);
+  if (updated !== entries) await localSet(STORAGE_KEY, updated);
 }
 
 export async function setCachedCompany(companyId, companyName, data) {
