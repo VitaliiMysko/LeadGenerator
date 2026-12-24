@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [3.8.3] - 2026-12-24
+
+### Changed
+
+- **Emails for long names**: for names of four or more words, common in Latin America (e.g. `Juan Sebastian Arbelaez Gomez`, `Reginaldo Pereira De Souza`), **Generate** now first tries the first name with each of the last two surnames (`juan.gomez`, `juan.arbelaez`, `jgomez`, `jarbelaez`), skipping joining words like `de` and `dos`. Previously it tried only the full name joined by dots and the first name alone
+
+### Fixed
+
+- **Remembered companies**: opening a company that is already among the 10 remembered ones now moves it to the top of the list, so the companies you keep coming back to stay remembered. Previously a company was forgotten 10 new companies after it was first loaded, however often it was used since
+- **Missing current positions**: **Actual Experience** now lists every current position, including ones LinkedIn shows below an ended position. Previously the list stopped at the first ended position, so some current companies were missing
+
 ## [3.8.2] - 2026-11-27
 
 ### Fixed

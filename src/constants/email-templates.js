@@ -69,3 +69,27 @@ export const emailTemplates = [
     condition: ({ firstNoHyphen, lastPart2 }) => firstNoHyphen && lastPart2,
   },
 ];
+
+// Names of four or more words (common in Latin America: given names followed by
+// two surnames, often joined by particles like "de"). Checked before the
+// general templates, since the full dotted name is rarely a real address.
+// {surname} is the last word (the main surname in Portuguese names),
+// {otherSurname} the one before it (the main surname in Spanish names).
+export const longNameEmailTemplates = [
+  {
+    template: "{first}.{surname}@{host}",
+    condition: ({ first, surname }) => first && surname,
+  },
+  {
+    template: "{first}.{otherSurname}@{host}",
+    condition: ({ first, otherSurname }) => first && otherSurname,
+  },
+  {
+    template: "{initialFirst}{surname}@{host}",
+    condition: ({ surname }) => surname,
+  },
+  {
+    template: "{initialFirst}{otherSurname}@{host}",
+    condition: ({ otherSurname }) => otherSurname,
+  },
+];

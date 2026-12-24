@@ -5,6 +5,15 @@
 // Item types: "added", "changed", "fixed", "removed".
 export const RELEASE_NOTES = [
   {
+    version: "3.8.3",
+    date: "2026-12-24",
+    items: [
+      { type: "changed", text: "Generate tries more email patterns for names of four or more words, using the first name with each surname" },
+      { type: "fixed", text: "A company you open again moves to the top of the remembered companies instead of being forgotten" },
+      { type: "fixed", text: "Actual Experience lists every current position, including ones below an ended position" },
+    ],
+  },
+  {
     version: "3.8.2",
     date: "2026-11-27",
     items: [

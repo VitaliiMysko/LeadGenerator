@@ -76,7 +76,8 @@ Displays a list of companies associated with the profile as an interactive accor
   - Spins while loading; blocked during in-flight requests to prevent double-fetching
   - Clears that company's cached entry, forcing a live re-fetch from LinkedIn
 
-- **Persistent company data cache**: the last 10 companies whose details were successfully fetched are remembered across popup sessions (keyed by company id), so revisiting a recently seen company reuses the cached data instead of opening a new background tab
+- **Persistent company data cache**: the 10 most recently used companies whose details were successfully fetched are remembered across popup sessions (keyed by company id), so revisiting a recently seen company reuses the cached data instead of opening a new background tab
+  - Opening a company that is already remembered moves it to the top of the list, so the one left unused the longest is forgotten first
   - When the selected company has no LinkedIn link (and so no company id), the cache is looked up by company name instead
   - Editing a company's website inline updates that company's cached entry so the corrected value is reused afterward
 
@@ -361,7 +362,7 @@ After installing the extension, configure it for optimal usage:
 
 3. Click **Extract**
    - Extracts available profile and company data
-   - On a public profile page, if the visible Experience section may be hiding further current positions behind a "Show all" link, the full experience list is fetched automatically in the background before the fields are populated
+   - On a public profile page, if the visible Experience section has a "Show all" link, the full experience list is fetched automatically in the background before the fields are populated
    - LinkedIn only loads a public profile's Experience section once it's scrolled into view, so if you haven't scrolled to it yet, the page scrolls down briefly while extracting and then returns to where you were
 
 4. Review and edit fields (optional)

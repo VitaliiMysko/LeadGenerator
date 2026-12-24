@@ -98,35 +98,30 @@ if (!window.leadGenerator.experienceDataInit) {
       return item.querySelector(":scope > ul") ?? item.querySelector("ul:has(> li)");
     }
 
-    // Walks the experience entries from most-recent to oldest, collecting
-    // only the profile's *current* position(s) and stopping at the first
-    // past one (positions are always rendered newest-first), mirroring the
-    // termination logic of the Sales Navigator version.
+    // Collects every *current* position from the experience entries. Entries
+    // are not strictly newest-first (an ended position can sit between
+    // current ones), so ended positions are skipped rather than treated as
+    // the end of the current ones - same as the Sales Navigator version.
     function extractEntriesFromContainer(container) {
       const entries = [];
-      if (!container) return { entries, reachedEndCurrently: false };
+      if (!container) return { entries };
 
-      let reachedEndCurrently = true;
       const items = getTopLevelItems(container);
       let id = 0;
 
-      itemLoop: for (const item of items) {
+      for (const item of items) {
         const ul = getPositionsList(item);
 
         if (ul) {
           const { companyName, companyLink } = getHeaderCompany(item, ul);
           const positions = ul.querySelectorAll(":scope > li");
-          let hasCurrentPosition = false;
 
           for (const position of positions) {
             const ps = getParagraphTexts(position);
             const jobPosition = ps[0] || "";
             if (!jobPosition) continue;
 
-            const dateText = findPeriodText(ps);
-
-            if (isCurrentPeriodText(dateText)) {
-              hasCurrentPosition = true;
+            if (isCurrentPeriodText(findPeriodText(ps))) {
               entries.push({
                 id: ++id,
                 companyName,
@@ -134,29 +129,16 @@ if (!window.leadGenerator.experienceDataInit) {
                 companyLink,
                 extraData: emptyExtraData(),
               });
-            } else {
-              reachedEndCurrently = false;
-              break itemLoop;
             }
-          }
-
-          if (!hasCurrentPosition) {
-            reachedEndCurrently = false;
-            break itemLoop;
           }
         } else {
           const ps = getParagraphTexts(item);
           const jobPosition = ps[0] || "";
           const companyNameRaw = ps[1] || "";
 
-          if (!jobPosition || !companyNameRaw) {
-            reachedEndCurrently = false;
-            break itemLoop;
-          }
+          if (!jobPosition || !companyNameRaw) continue;
 
-          const dateText = findPeriodText(ps);
-
-          if (isCurrentPeriodText(dateText)) {
+          if (isCurrentPeriodText(findPeriodText(ps))) {
             entries.push({
               id: ++id,
               companyName: cleanCompanyName(companyNameRaw),
@@ -164,14 +146,11 @@ if (!window.leadGenerator.experienceDataInit) {
               companyLink: getCompanyLink(item),
               extraData: emptyExtraData(),
             });
-          } else {
-            reachedEndCurrently = false;
-            break itemLoop;
           }
         }
       }
 
-      return { entries, reachedEndCurrently };
+      return { entries };
     }
 
     const TOP_LEVEL_SECTION_SELECTOR = '[data-testid^="profile_ExperienceTopLevelSection_"]';
@@ -272,15 +251,16 @@ if (!window.leadGenerator.experienceDataInit) {
         topLevelContainer = await revealTopLevelSection();
       }
 
-      const { entries, reachedEndCurrently } =
-        extractEntriesFromContainer(topLevelContainer);
+      const { entries } = extractEntriesFromContainer(topLevelContainer);
 
+      // The short section lists only the first few entries, and a current
+      // position can follow an ended one, so the full list is always read
+      // when the profile has more entries than are shown.
       const showAllLink = document.querySelector(SHOW_ALL_SELECTOR);
 
-      const needsFullExperience =
-        showAllLink && reachedEndCurrently && entries.length > 0
-          ? { needed: true, url: showAllLink.href }
-          : { needed: false, url: "" };
+      const needsFullExperience = showAllLink
+        ? { needed: true, url: showAllLink.href }
+        : { needed: false, url: "" };
 
       return { entries, needsFullExperience };
     }
