@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [3.8.3] - 2026-12-24
+
 ### Changed
 
 - **Emails for long names**: for names of four or more words, common in Latin America (e.g. `Juan Sebastian Arbelaez Gomez`, `Reginaldo Pereira De Souza`), **Generate** now first tries the first name with each of the last two surnames (`juan.gomez`, `juan.arbelaez`, `jgomez`, `jarbelaez`), skipping joining words like `de` and `dos`. Previously it tried only the full name joined by dots and the first name alone
